@@ -5,9 +5,10 @@
   "name": "Skyrim Compass",
   "description": "A Skyrim-style horizontal HUD compass with a full waypoint system and real-time configuration menu.",
   "authors": [
-    "SkyrimCompass"
+    "gstemmelin"
   ],
   "license": "MIT",
+  "icon": "assets/skyrimcompass/icon.png",
   "environment": "client",
   "entrypoints": {
     "client": [
