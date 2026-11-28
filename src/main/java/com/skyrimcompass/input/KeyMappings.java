@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.skyrimcompass.SkyrimCompassClient;
 import com.skyrimcompass.config.CompassConfig;
 import com.skyrimcompass.gui.CompassLayoutScreen;
+import com.skyrimcompass.gui.WaypointEditScreen;
 import com.skyrimcompass.gui.WaypointListScreen;
 import com.skyrimcompass.waypoints.Waypoint;
 import com.skyrimcompass.waypoints.WaypointManager;
@@ -24,6 +25,7 @@ public final class KeyMappings {
     );
 
     public static KeyMapping quickWaypointKey;
+    public static KeyMapping createWaypointMenuKey;
     public static KeyMapping openWaypointsKey;
     public static KeyMapping toggleCompassKey;
     public static KeyMapping editLayoutKey;
@@ -35,6 +37,13 @@ public final class KeyMappings {
                 "key.skyrimcompass.quick_waypoint",
                 InputConstants.Type.KEYSYM,
                 GLFW.GLFW_KEY_B,
+                CATEGORY
+        ));
+
+        createWaypointMenuKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+                "key.skyrimcompass.create_waypoint_menu",
+                InputConstants.Type.KEYSYM,
+                GLFW.GLFW_KEY_N,
                 CATEGORY
         ));
 
@@ -74,6 +83,12 @@ public final class KeyMappings {
                                 Component.translatable("message.skyrimcompass.waypoint_created", created.name)
                         );
                     }
+                }
+            }
+
+            while (createWaypointMenuKey.consumeClick()) {
+                if (client.player != null) {
+                    client.setScreenAndShow(new WaypointEditScreen(null, null));
                 }
             }
 

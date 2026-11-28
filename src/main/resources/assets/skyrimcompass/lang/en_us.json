@@ -1,6 +1,7 @@
 {
   "key.category.skyrimcompass.category": "Skyrim Compass",
   "key.skyrimcompass.quick_waypoint": "Quick Create Waypoint",
+  "key.skyrimcompass.create_waypoint_menu": "Create Waypoint (Open Menu)",
   "key.skyrimcompass.open_waypoints": "Open Waypoints Menu",
   "key.skyrimcompass.toggle_compass": "Toggle Compass HUD",
   "key.skyrimcompass.edit_layout": "Edit Compass HUD Layout",

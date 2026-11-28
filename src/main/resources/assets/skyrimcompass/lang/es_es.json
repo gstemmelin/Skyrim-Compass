@@ -1,6 +1,7 @@
 {
   "key.category.skyrimcompass.category": "Skyrim Compass",
   "key.skyrimcompass.quick_waypoint": "Crear waypoint rápido",
+  "key.skyrimcompass.create_waypoint_menu": "Crear waypoint (abrir menú)",
   "key.skyrimcompass.open_waypoints": "Abrir lista de waypoints",
   "key.skyrimcompass.toggle_compass": "Mostrar/ocultar brújula",
   "key.skyrimcompass.edit_layout": "Editar posición y tamaño del compás",
