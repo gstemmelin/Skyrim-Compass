@@ -1,5 +1,6 @@
 package com.skyrimcompass.hud;
 
+import com.skyrimcompass.SkyrimCompassClient;
 import com.skyrimcompass.config.CompassConfig;
 import com.skyrimcompass.waypoints.Waypoint;
 import com.skyrimcompass.waypoints.WaypointIcon;
@@ -8,7 +9,9 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 
 import java.util.List;
@@ -19,15 +22,24 @@ import java.util.List;
  */
 public final class CompassHudRenderer {
 
+    private static final double ELEVATION_THRESHOLD = 5.0;
+
+    private static final Identifier ARROW_UP_TEX = Identifier.fromNamespaceAndPath(
+            SkyrimCompassClient.MOD_ID, "textures/gui/icons/arrow_up.png"
+    );
+    private static final Identifier ARROW_DOWN_TEX = Identifier.fromNamespaceAndPath(
+            SkyrimCompassClient.MOD_ID, "textures/gui/icons/arrow_down.png"
+    );
+
     private static final CardinalEntry[] CARDINALS = {
-            new CardinalEntry(180.0f, "compass.skyrimcompass.dir.n", true),
-            new CardinalEntry(-135.0f, "compass.skyrimcompass.dir.ne", false),
-            new CardinalEntry(-90.0f, "compass.skyrimcompass.dir.e", true),
-            new CardinalEntry(-45.0f, "compass.skyrimcompass.dir.se", false),
-            new CardinalEntry(0.0f, "compass.skyrimcompass.dir.s", true),
-            new CardinalEntry(45.0f, "compass.skyrimcompass.dir.sw", false),
-            new CardinalEntry(90.0f, "compass.skyrimcompass.dir.w", true),
-            new CardinalEntry(135.0f, "compass.skyrimcompass.dir.nw", false)
+            new CardinalEntry(180.0f, "compass.skyrimcompass.dir.n"),
+            new CardinalEntry(-135.0f, "compass.skyrimcompass.dir.ne"),
+            new CardinalEntry(-90.0f, "compass.skyrimcompass.dir.e"),
+            new CardinalEntry(-45.0f, "compass.skyrimcompass.dir.se"),
+            new CardinalEntry(0.0f, "compass.skyrimcompass.dir.s"),
+            new CardinalEntry(45.0f, "compass.skyrimcompass.dir.sw"),
+            new CardinalEntry(90.0f, "compass.skyrimcompass.dir.w"),
+            new CardinalEntry(135.0f, "compass.skyrimcompass.dir.nw")
     };
 
     private CompassHudRenderer() {}
@@ -43,6 +55,27 @@ public final class CompassHudRenderer {
             return;
         }
 
+        float partialTick = deltaTracker.getGameTimeDeltaPartialTick(false);
+        float playerYaw = Mth.wrapDegrees(client.player.getYRot(partialTick));
+
+        renderCompass(
+                graphics,
+                client.font,
+                playerYaw,
+                client.player.getX(),
+                client.player.getY(),
+                client.player.getZ(),
+                WaypointManager.get().getVisibleForDimension(WaypointManager.getCurrentDimension(client))
+        );
+    }
+
+    /**
+     * Renders the compass at its configured position and scale.
+     * Shared between the live HUD and the interactive HUD layout editor.
+     */
+    public static void renderCompass(GuiGraphicsExtractor graphics, Font font, float playerYaw,
+                                     double px, double py, double pz, List<Waypoint> waypoints) {
+        CompassConfig cfg = CompassConfig.get();
         int screenWidth = graphics.guiWidth();
         int centerX = (screenWidth / 2) + cfg.offsetX;
         int topY = cfg.offsetY;
@@ -50,9 +83,6 @@ public final class CompassHudRenderer {
         int halfW = cfg.barWidth / 2;
         int barH = cfg.barHeight;
         float halfFov = cfg.compassFov / 2.0f;
-
-        float partialTick = deltaTracker.getGameTimeDeltaPartialTick(false);
-        float playerYaw = Mth.wrapDegrees(client.player.getYRot(partialTick));
 
         graphics.pose().pushMatrix();
         graphics.pose().translate(centerX, topY);
@@ -70,9 +100,7 @@ public final class CompassHudRenderer {
         graphics.fill(-1, barH - 3, 1, barH, borderColor);
 
         // enableScissor transforms coordinates by graphics.pose(), so use local bar coordinates.
-        graphics.enableScissor(-halfW, -6, halfW, barH + 16);
-
-        Font font = client.font;
+        graphics.enableScissor(-halfW, -14, halfW, barH + 18);
 
         // Intermediate tick marks every 15 degrees
         for (int deg = -180; deg < 180; deg += 15) {
@@ -107,14 +135,7 @@ public final class CompassHudRenderer {
             graphics.text(font, label, x - labelW / 2, textY, textColor, true);
         }
 
-        // Waypoints for current dimension
-        String dimension = WaypointManager.getCurrentDimension(client);
-        List<Waypoint> waypoints = WaypointManager.get().getVisibleForDimension(dimension);
-
-        double px = client.player.getX();
-        double py = client.player.getY();
-        double pz = client.player.getZ();
-
+        // Waypoints
         for (Waypoint wp : waypoints) {
             double dist = wp.distanceTo(px, py, pz);
             if (cfg.maxWaypointDistance > 0 && dist > cfg.maxWaypointDistance) {
@@ -126,7 +147,6 @@ public final class CompassHudRenderer {
             float targetYaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
             float delta = Mth.wrapDegrees(targetYaw - playerYaw);
 
-            // Clamp slightly to edges if within 110% of halfFov for smooth fade-out
             if (Math.abs(delta) > halfFov) {
                 continue;
             }
@@ -144,14 +164,15 @@ public final class CompassHudRenderer {
             float iconScale = Mth.clamp(focusAttenuation * (0.7f + 0.3f * distAttenuation), 0.55f, 1.0f);
             int wpColor = applyOpacity(wp.color, combinedAlpha);
             int iconCenterY = barH / 2;
+            double dy = wp.y - py;
 
-            drawWaypointIcon(graphics, x, iconCenterY, wp.icon, cfg.iconStyle, wpColor, iconScale);
+            drawWaypointIcon(graphics, x, iconCenterY, wp.icon, cfg.iconStyle, wpColor, iconScale, dy);
 
             if (cfg.showDistances) {
                 String distText = formatDistance(dist);
                 int distW = font.width(distText);
                 int distColor = applyOpacity(0xFFFFFFFF, combinedAlpha);
-                graphics.text(font, distText, x - distW / 2, barH + 2, distColor, true);
+                graphics.text(font, distText, x - distW / 2, barH + 3, distColor, true);
             }
         }
 
@@ -161,7 +182,7 @@ public final class CompassHudRenderer {
 
     private static void drawWaypointIcon(GuiGraphicsExtractor graphics, int cx, int cy,
                                          WaypointIcon icon, CompassConfig.IconStyle style,
-                                         int color, float iconScale) {
+                                         int color, float iconScale, double dy) {
         graphics.pose().pushMatrix();
         graphics.pose().translate(cx, cy);
         graphics.pose().scale(iconScale, iconScale);
@@ -178,55 +199,46 @@ public final class CompassHudRenderer {
                 graphics.fill(-2, -4, 2, 0, color);
                 graphics.fill(-1, 1, 1, 4, color);
             }
-            case SKYRIM_DIAMOND -> drawIconShape(graphics, icon, color, outline);
+            case SKYRIM_DIAMOND -> {
+                graphics.pose().pushMatrix();
+                graphics.pose().scale(0.75f, 0.75f);
+                graphics.blit(
+                        RenderPipelines.GUI_TEXTURED,
+                        icon.getTexture(),
+                        -8, -8,
+                        0.0f, 0.0f,
+                        16, 16,
+                        16, 16,
+                        color
+                );
+                graphics.pose().popMatrix();
+            }
+        }
+
+        // Elevation indicator arrow (up or down)
+        if (dy > ELEVATION_THRESHOLD) {
+            graphics.blit(
+                    RenderPipelines.GUI_TEXTURED,
+                    ARROW_UP_TEX,
+                    -4, -13,
+                    0.0f, 0.0f,
+                    8, 8,
+                    8, 8,
+                    color
+            );
+        } else if (dy < -ELEVATION_THRESHOLD) {
+            graphics.blit(
+                    RenderPipelines.GUI_TEXTURED,
+                    ARROW_DOWN_TEX,
+                    -4, 5,
+                    0.0f, 0.0f,
+                    8, 8,
+                    8, 8,
+                    color
+            );
         }
 
         graphics.pose().popMatrix();
-    }
-
-    private static void drawIconShape(GuiGraphicsExtractor graphics, WaypointIcon icon, int color, int outline) {
-        switch (icon) {
-            case HOME -> {
-                // Roof + house body
-                graphics.fill(-4, -1, 4, 4, outline);
-                graphics.fill(-3, 0, 3, 3, color);
-                graphics.fill(-4, -2, 4, 0, color);
-                graphics.fill(-2, -4, 2, -2, color);
-            }
-            case SKULL -> {
-                // Death skull silhouette
-                graphics.fill(-4, -4, 4, 2, outline);
-                graphics.fill(-3, -3, 3, 1, color);
-                graphics.fill(-2, 1, 2, 4, color);
-                graphics.fill(-2, -2, -1, -1, outline);
-                graphics.fill(1, -2, 2, -1, outline);
-            }
-            case PORTAL -> {
-                // Hollow portal frame
-                graphics.fill(-4, -4, 4, 4, color);
-                graphics.fill(-2, -2, 2, 2, outline);
-            }
-            case FLAG -> {
-                // Pole + flag
-                graphics.fill(-3, -4, -2, 4, color);
-                graphics.fill(-2, -4, 4, 0, color);
-            }
-            case STAR -> {
-                // 4-point star
-                graphics.fill(-1, -5, 1, 5, color);
-                graphics.fill(-5, -1, 5, 1, color);
-                graphics.fill(-2, -2, 2, 2, color);
-            }
-            default -> {
-                // Classic Skyrim diamond marker (DIAMOND, MINE, VILLAGE)
-                graphics.fill(-4, -1, 4, 1, outline);
-                graphics.fill(-1, -4, 1, 4, outline);
-                graphics.fill(-3, -2, 3, 2, color);
-                graphics.fill(-2, -3, 2, 3, color);
-                graphics.fill(-4, 0, 4, 1, color);
-                graphics.fill(0, -4, 1, 4, color);
-            }
-        }
     }
 
     private static float computeEdgeFade(float absDelta, float halfFov) {
@@ -258,5 +270,5 @@ public final class CompassHudRenderer {
         return (newA << 24) | (argb & 0x00FFFFFF);
     }
 
-    private record CardinalEntry(float yaw, String translationKey, boolean major) {}
+    private record CardinalEntry(float yaw, String translationKey) {}
 }

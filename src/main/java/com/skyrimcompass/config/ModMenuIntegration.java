@@ -1,7 +1,9 @@
 package com.skyrimcompass.config;
 
+import com.skyrimcompass.gui.CompassLayoutScreen;
 import com.terraformersmc.modmenu.api.ConfigScreenFactory;
 import com.terraformersmc.modmenu.api.ModMenuApi;
+import dev.isxander.yacl3.api.ButtonOption;
 import dev.isxander.yacl3.api.ConfigCategory;
 import dev.isxander.yacl3.api.Option;
 import dev.isxander.yacl3.api.OptionDescription;
@@ -11,6 +13,7 @@ import dev.isxander.yacl3.api.controller.EnumControllerBuilder;
 import dev.isxander.yacl3.api.controller.FloatSliderControllerBuilder;
 import dev.isxander.yacl3.api.controller.IntegerSliderControllerBuilder;
 import dev.isxander.yacl3.api.controller.TickBoxControllerBuilder;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
@@ -74,6 +77,11 @@ public class ModMenuIntegration implements ModMenuApi {
                         .build())
                 .category(ConfigCategory.createBuilder()
                         .name(Component.translatable("config.skyrimcompass.category.appearance"))
+                        .option(ButtonOption.createBuilder()
+                                .name(Component.translatable("config.skyrimcompass.open_layout_editor"))
+                                .description(OptionDescription.of(Component.translatable("config.skyrimcompass.open_layout_editor.desc")))
+                                .action((screen, opt) -> Minecraft.getInstance().setScreenAndShow(new CompassLayoutScreen(screen)))
+                                .build())
                         .option(Option.<Integer>createBuilder()
                                 .name(Component.translatable("config.skyrimcompass.offset_x"))
                                 .binding(defaults.offsetX, () -> cfg.offsetX, val -> cfg.offsetX = val)

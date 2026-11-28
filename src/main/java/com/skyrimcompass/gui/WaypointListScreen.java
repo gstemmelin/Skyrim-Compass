@@ -8,6 +8,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 
 import java.util.ArrayList;
@@ -62,17 +63,22 @@ public class WaypointListScreen extends Screen {
         this.addRenderableWidget(Button.builder(
                 Component.translatable("screen.skyrimcompass.list.new"),
                 btn -> Minecraft.getInstance().setScreenAndShow(new WaypointEditScreen(this, null))
-        ).bounds(centerX - 154, bottomY, 100, 20).build());
+        ).bounds(centerX - 154, bottomY, 76, 20).build());
+
+        this.addRenderableWidget(Button.builder(
+                Component.translatable("screen.skyrimcompass.list.layout"),
+                btn -> Minecraft.getInstance().setScreenAndShow(new CompassLayoutScreen(this))
+        ).bounds(centerX - 74, bottomY, 74, 20).build());
 
         this.addRenderableWidget(Button.builder(
                 Component.translatable("screen.skyrimcompass.list.settings"),
                 btn -> Minecraft.getInstance().setScreenAndShow(ModMenuIntegration.createConfigScreen(this))
-        ).bounds(centerX - 50, bottomY, 100, 20).build());
+        ).bounds(centerX + 4, bottomY, 74, 20).build());
 
         this.addRenderableWidget(Button.builder(
                 Component.translatable("screen.skyrimcompass.done"),
                 btn -> onClose()
-        ).bounds(centerX + 54, bottomY, 100, 20).build());
+        ).bounds(centerX + 82, bottomY, 72, 20).build());
 
         rebuildList();
     }
@@ -189,13 +195,21 @@ public class WaypointListScreen extends Screen {
 
             // Row background
             graphics.fill(centerX - 150, rowY, centerX + 42, rowY + 20, 0x55000000);
-            // Color badge
-            graphics.fill(centerX - 148, rowY + 3, centerX - 140, rowY + 17, wp.color);
+            // Icon preview
+            graphics.blit(
+                    RenderPipelines.GUI_TEXTURED,
+                    wp.icon.getTexture(),
+                    centerX - 147, rowY + 2,
+                    0.0f, 0.0f,
+                    16, 16,
+                    16, 16,
+                    wp.color
+            );
 
             String coords = String.format("(%d, %d, %d)", Math.round(wp.x), Math.round(wp.y), Math.round(wp.z));
             int textColor = wp.visible ? 0xFFFFFFFF : 0xFF888888;
-            graphics.text(this.font, wp.name, centerX - 135, rowY + 2, textColor, false);
-            graphics.text(this.font, coords, centerX - 135, rowY + 11, 0xFFAAAAAA, false);
+            graphics.text(this.font, wp.name, centerX - 127, rowY + 2, textColor, false);
+            graphics.text(this.font, coords, centerX - 127, rowY + 11, 0xFFAAAAAA, false);
         }
     }
 
