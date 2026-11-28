@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "skyrimcompass",
+  "version": "${version}",
+  "name": "Skyrim Compass",
+  "description": "A Skyrim-style horizontal HUD compass with a full waypoint system and real-time configuration menu.",
+  "authors": [
+    "SkyrimCompass"
+  ],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.skyrimcompass.SkyrimCompassClient"
+    ],
+    "modmenu": [
+      "com.skyrimcompass.config.ModMenuIntegration"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.0",
+    "minecraft": "~26.2",
+    "java": ">=25",
+    "fabric-api": "*",
+    "yet_another_config_lib_v3": "*"
+  },
+  "suggests": {
+    "modmenu": ">=20.0.0"
+  }
+}
