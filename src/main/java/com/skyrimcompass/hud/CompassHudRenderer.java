@@ -161,18 +161,18 @@ public final class CompassHudRenderer {
                 continue;
             }
 
-            float iconScale = Mth.clamp(focusAttenuation * (0.7f + 0.3f * distAttenuation), 0.55f, 1.0f);
+            float iconScale = Mth.clamp(focusAttenuation * (0.75f + 0.25f * distAttenuation), 0.65f, 1.0f);
             int wpColor = applyOpacity(wp.color, combinedAlpha);
+            int fullAlphaWhite = applyOpacity(0xFFFFFFFF, combinedAlpha);
             int iconCenterY = barH / 2;
             double dy = wp.y - py;
 
-            drawWaypointIcon(graphics, x, iconCenterY, wp.icon, cfg.iconStyle, wpColor, iconScale, dy);
+            drawWaypointIcon(graphics, x, iconCenterY, wp.icon, cfg.iconStyle, wpColor, fullAlphaWhite, iconScale, dy);
 
             if (cfg.showDistances) {
                 String distText = formatDistance(dist);
                 int distW = font.width(distText);
-                int distColor = applyOpacity(0xFFFFFFFF, combinedAlpha);
-                graphics.text(font, distText, x - distW / 2, barH + 3, distColor, true);
+                graphics.text(font, distText, x - distW / 2, barH + 3, wpColor, true);
             }
         }
 
@@ -182,36 +182,33 @@ public final class CompassHudRenderer {
 
     private static void drawWaypointIcon(GuiGraphicsExtractor graphics, int cx, int cy,
                                          WaypointIcon icon, CompassConfig.IconStyle style,
-                                         int color, float iconScale, double dy) {
+                                         int wpColor, int fullAlphaWhite, float iconScale, double dy) {
         graphics.pose().pushMatrix();
         graphics.pose().translate(cx, cy);
         graphics.pose().scale(iconScale, iconScale);
 
-        int outline = applyOpacity(0xFF000000, ((color >>> 24) & 0xFF) / 255.0f);
+        int outline = applyOpacity(0xFF000000, ((wpColor >>> 24) & 0xFF) / 255.0f);
 
         switch (style) {
             case MINIMAL_DOT -> {
                 graphics.fill(-3, -3, 3, 3, outline);
-                graphics.fill(-2, -2, 2, 2, color);
+                graphics.fill(-2, -2, 2, 2, wpColor);
             }
             case CLASSIC_PIN -> {
                 graphics.fill(-3, -5, 3, 1, outline);
-                graphics.fill(-2, -4, 2, 0, color);
-                graphics.fill(-1, 1, 1, 4, color);
+                graphics.fill(-2, -4, 2, 0, wpColor);
+                graphics.fill(-1, 1, 1, 4, wpColor);
             }
             case SKYRIM_DIAMOND -> {
-                graphics.pose().pushMatrix();
-                graphics.pose().scale(0.75f, 0.75f);
                 graphics.blit(
                         RenderPipelines.GUI_TEXTURED,
                         icon.getTexture(),
-                        -8, -8,
+                        -7, -7,
                         0.0f, 0.0f,
-                        16, 16,
-                        16, 16,
-                        color
+                        14, 14,
+                        14, 14,
+                        fullAlphaWhite
                 );
-                graphics.pose().popMatrix();
             }
         }
 
@@ -220,21 +217,21 @@ public final class CompassHudRenderer {
             graphics.blit(
                     RenderPipelines.GUI_TEXTURED,
                     ARROW_UP_TEX,
-                    -4, -13,
+                    -5, -13,
                     0.0f, 0.0f,
-                    8, 8,
-                    8, 8,
-                    color
+                    10, 6,
+                    10, 6,
+                    fullAlphaWhite
             );
         } else if (dy < -ELEVATION_THRESHOLD) {
             graphics.blit(
                     RenderPipelines.GUI_TEXTURED,
                     ARROW_DOWN_TEX,
-                    -4, 5,
+                    -5, 7,
                     0.0f, 0.0f,
-                    8, 8,
-                    8, 8,
-                    color
+                    10, 6,
+                    10, 6,
+                    fullAlphaWhite
             );
         }
 
