@@ -1,6 +1,7 @@
 package com.skyrimcompass.gui;
 
 import com.skyrimcompass.config.ModMenuIntegration;
+import com.skyrimcompass.waypoints.IconTextureCache;
 import com.skyrimcompass.waypoints.Waypoint;
 import com.skyrimcompass.waypoints.WaypointManager;
 import net.minecraft.client.Minecraft;
@@ -195,22 +196,23 @@ public class WaypointListScreen extends Screen {
 
             // Row background
             graphics.fill(centerX - 150, rowY, centerX + 42, rowY + 20, 0x55000000);
-            // Icon preview (14x14) + color dot
+            // Runtime-tinted icon preview
+            int size = IconTextureCache.getIconSize(wp.icon);
+            int offset = (16 - size) / 2;
             graphics.blit(
                     RenderPipelines.GUI_TEXTURED,
-                    wp.icon.getTexture(),
-                    centerX - 147, rowY + 3,
+                    IconTextureCache.getTintedTexture(wp.icon, wp.color),
+                    centerX - 148 + offset, rowY + 2 + offset,
                     0.0f, 0.0f,
-                    14, 14,
-                    14, 14,
+                    size, size,
+                    size, size,
                     0xFFFFFFFF
             );
-            graphics.fill(centerX - 131, rowY + 4, centerX - 129, rowY + 16, wp.color);
 
             String coords = String.format("(%d, %d, %d)", Math.round(wp.x), Math.round(wp.y), Math.round(wp.z));
             int textColor = wp.visible ? 0xFFFFFFFF : 0xFF888888;
-            graphics.text(this.font, wp.name, centerX - 125, rowY + 2, textColor, false);
-            graphics.text(this.font, coords, centerX - 125, rowY + 11, 0xFFAAAAAA, false);
+            graphics.text(this.font, wp.name, centerX - 127, rowY + 2, textColor, false);
+            graphics.text(this.font, coords, centerX - 127, rowY + 11, 0xFFAAAAAA, false);
         }
     }
 

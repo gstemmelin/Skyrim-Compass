@@ -2,6 +2,7 @@ package com.skyrimcompass.hud;
 
 import com.skyrimcompass.SkyrimCompassClient;
 import com.skyrimcompass.config.CompassConfig;
+import com.skyrimcompass.waypoints.IconTextureCache;
 import com.skyrimcompass.waypoints.Waypoint;
 import com.skyrimcompass.waypoints.WaypointIcon;
 import com.skyrimcompass.waypoints.WaypointManager;
@@ -200,13 +201,16 @@ public final class CompassHudRenderer {
                 graphics.fill(-1, 1, 1, 4, wpColor);
             }
             case SKYRIM_DIAMOND -> {
+                Identifier tex = IconTextureCache.getTintedTexture(icon, wpColor);
+                int size = IconTextureCache.getIconSize(icon);
+                int half = size / 2;
                 graphics.blit(
                         RenderPipelines.GUI_TEXTURED,
-                        icon.getTexture(),
-                        -7, -7,
+                        tex,
+                        -half, -half,
                         0.0f, 0.0f,
-                        14, 14,
-                        14, 14,
+                        size, size,
+                        size, size,
                         fullAlphaWhite
                 );
             }

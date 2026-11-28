@@ -1,5 +1,6 @@
 package com.skyrimcompass.gui;
 
+import com.skyrimcompass.waypoints.IconTextureCache;
 import com.skyrimcompass.waypoints.Waypoint;
 import com.skyrimcompass.waypoints.WaypointIcon;
 import com.skyrimcompass.waypoints.WaypointManager;
@@ -190,13 +191,15 @@ public class WaypointEditScreen extends Screen {
         graphics.text(this.font, "X / Y / Z", centerX - 100, 66, 0xFFCCCCCC, false);
 
         // Icon preview inside the icon selector button (startY = 42, button at startY + 90 = 132)
+        int iconSize = IconTextureCache.getIconSize(selectedIcon);
+        int iconOffset = (16 - iconSize) / 2;
         graphics.blit(
                 RenderPipelines.GUI_TEXTURED,
-                selectedIcon.getTexture(),
-                centerX + 100 - 19, 135,
+                IconTextureCache.getTintedTexture(selectedIcon, selectedColor),
+                centerX + 100 - 20 + iconOffset, 134 + iconOffset,
                 0.0f, 0.0f,
-                14, 14,
-                14, 14,
+                iconSize, iconSize,
+                iconSize, iconSize,
                 0xFFFFFFFF
         );
 
