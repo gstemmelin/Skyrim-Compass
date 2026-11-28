@@ -8,6 +8,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 
 import java.util.List;
@@ -187,6 +188,17 @@ public class WaypointEditScreen extends Screen {
         int centerX = this.width / 2;
         graphics.text(this.font, Component.translatable("screen.skyrimcompass.edit.name"), centerX - 100, 32, 0xFFCCCCCC, false);
         graphics.text(this.font, "X / Y / Z", centerX - 100, 66, 0xFFCCCCCC, false);
+
+        // Icon preview inside the icon selector button (startY = 42, button at startY + 90 = 132)
+        graphics.blit(
+                RenderPipelines.GUI_TEXTURED,
+                selectedIcon.getTexture(),
+                centerX + 100 - 19, 135,
+                0.0f, 0.0f,
+                14, 14,
+                14, 14,
+                0xFFFFFFFF
+        );
 
         // Color preview square
         graphics.fill(centerX - 100, 184, centerX + 100, 188, selectedColor);
