@@ -4,6 +4,8 @@
 
 > A **client-side** mod for **Minecraft 26.2** (**Fabric** & **NeoForge**) that adds a sleek horizontal compass bar inspired by *The Elder Scrolls V: Skyrim* to the top of your HUD, along with a full-featured persistent waypoint system and a real-time configuration menu.
 
+**Download:** [CurseForge](https://www.curseforge.com/minecraft/mc-mods/skyrim-compass) · [GitHub Releases](https://github.com/gstemmelin/Skyrim-Compass/releases)
+
 ---
 
 ## 📸 Screenshots
@@ -109,6 +111,8 @@ Access all options via **Mod Menu** (Fabric), NeoForge's built-in **Config** but
 ---
 
 ## 📥 Installation
+
+Download the JAR for your mod loader from [CurseForge](https://www.curseforge.com/minecraft/mc-mods/skyrim-compass) or [GitHub Releases](https://github.com/gstemmelin/Skyrim-Compass/releases):
 
 ### Fabric
 1. Install **Fabric Loader** and **Fabric API** for Minecraft `26.2`.
