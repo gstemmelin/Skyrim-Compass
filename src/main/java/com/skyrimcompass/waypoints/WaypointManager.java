@@ -5,7 +5,7 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.reflect.TypeToken;
 import com.skyrimcompass.SkyrimCompassClient;
 import com.skyrimcompass.config.CompassConfig;
-import net.fabricmc.loader.api.FabricLoader;
+import com.skyrimcompass.platform.PlatformHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.storage.LevelResource;
@@ -28,8 +28,7 @@ import java.util.Locale;
 public class WaypointManager {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final Type LIST_TYPE = new TypeToken<List<Waypoint>>() {}.getType();
-    private static final Path WAYPOINTS_DIR = FabricLoader.getInstance()
-            .getConfigDir()
+    private static final Path WAYPOINTS_DIR = PlatformHelper.getConfigDir()
             .resolve("skyrimcompass")
             .resolve("waypoints");
 

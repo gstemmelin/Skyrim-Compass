@@ -1,6 +1,6 @@
 package com.skyrimcompass.gui;
 
-import com.skyrimcompass.config.ModMenuIntegration;
+import com.skyrimcompass.config.CompassConfigScreen;
 import com.skyrimcompass.waypoints.IconTextureCache;
 import com.skyrimcompass.waypoints.Waypoint;
 import com.skyrimcompass.waypoints.WaypointManager;
@@ -73,7 +73,7 @@ public class WaypointListScreen extends Screen {
 
         this.addRenderableWidget(Button.builder(
                 Component.translatable("screen.skyrimcompass.list.settings"),
-                btn -> Minecraft.getInstance().setScreenAndShow(ModMenuIntegration.createConfigScreen(this))
+                btn -> Minecraft.getInstance().setScreenAndShow(CompassConfigScreen.createConfigScreen(this))
         ).bounds(centerX + 4, bottomY, 74, 20).build());
 
         this.addRenderableWidget(Button.builder(

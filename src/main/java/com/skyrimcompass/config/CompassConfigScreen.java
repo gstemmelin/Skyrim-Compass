@@ -1,8 +1,6 @@
 package com.skyrimcompass.config;
 
 import com.skyrimcompass.gui.CompassLayoutScreen;
-import com.terraformersmc.modmenu.api.ConfigScreenFactory;
-import com.terraformersmc.modmenu.api.ModMenuApi;
 import dev.isxander.yacl3.api.ButtonOption;
 import dev.isxander.yacl3.api.ConfigCategory;
 import dev.isxander.yacl3.api.Option;
@@ -20,14 +18,12 @@ import net.minecraft.network.chat.Component;
 import java.awt.Color;
 
 /**
- * Mod Menu integration providing a live-updating YACL configuration screen.
+ * Shared YACL configuration screen builder used across Fabric (Mod Menu),
+ * NeoForge (IConfigScreenFactory), Forge, and the in-game waypoint manager.
  */
-public class ModMenuIntegration implements ModMenuApi {
+public final class CompassConfigScreen {
 
-    @Override
-    public ConfigScreenFactory<?> getModConfigScreenFactory() {
-        return ModMenuIntegration::createConfigScreen;
-    }
+    private CompassConfigScreen() {}
 
     public static Screen createConfigScreen(Screen parent) {
         CompassConfig cfg = CompassConfig.get();
